@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Taylor Corp — A Hundred Years of Hawke's Bay Apples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Brand palette — subtle, balanced */
+    --white:        #ffffff;
+    --bone:         #f8f5ef;
+    --black:        #0e0c0a;
+    --ink:          #14110d;
+
+    --apple-red:    #c83227;   /* primary accent */
+    --apple-red-dk: #9b2018;
+    --orchard:      #3d6b3a;   /* secondary accent — green */
+    --orchard-dk:   #2a4d28;
+
+    --serif: 'Fraunces', 'Times New Roman', serif;
+    --sans:  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    /* Reusable text-shadow for legibility on the video */
+    --shadow-text:
+      0 1px 2px rgba(0, 0, 0, 0.55),
+      0 2px 12px rgba(0, 0, 0, 0.55),
+      0 0 30px rgba(0, 0, 0, 0.35);
+    --shadow-text-soft:
+      0 1px 2px rgba(0, 0, 0, 0.5),
+      0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+
+  body {
+    background: var(--ink);
+    color: var(--white);
+    font-family: var(--sans);
+    font-weight: 400;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.65;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Fixed video background                                             */
+  /* ------------------------------------------------------------------ */
+  .video-stage {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    background: var(--ink);
+    overflow: hidden;
+  }
+  .video-stage video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+  }
+
+  /* Single subtle scrim to gently push the video back, not box it in */
+  .video-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 60% at center, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Loader                                                             */
+  /* ------------------------------------------------------------------ */
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    transition: opacity 0.7s ease;
+  }
+  .loader.hidden { opacity: 0; pointer-events: none; }
+  .loader img {
+    height: 80px;
+    width: auto;
+    opacity: 0.95;
+  }
+  .loader-bar {
+    width: 120px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    position: relative;
+  }
+  .loader-bar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -40%;
+    width: 40%; height: 100%;
+    background: var(--apple-red);
+    animation: load 1.6s ease-in-out infinite;
+  }
+  @keyframes load {
+    0%   { left: -40%; }
+    100% { left: 100%; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Top navigation                                                     */
+  /* ------------------------------------------------------------------ */
+  nav.top {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 30;
+    padding: 1.5rem 2.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.4s ease, backdrop-filter 0.4s ease;
+  }
+  nav.top.solid {
+    background: rgba(14, 12, 10, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .brand img {
+    height: 40px;
+    width: auto;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+    transition: transform 0.4s ease;
+  }
+  .brand:hover img { transform: scale(1.04); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 500;
+  }
+  .nav-links a {
+    color: var(--white);
+    text-decoration: none;
+    position: relative;
+    padding: 0.4rem 0;
+    transition: color 0.3s ease;
+    text-shadow: var(--shadow-text-soft);
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--apple-red);
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ------------------------------------------------------------------ */
+  /* Scroll progress rail                                               */
+  /* ------------------------------------------------------------------ */
+  .progress-rail {
+    position: fixed;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    width: 1px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .progress-rail .fill {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(180deg, var(--apple-red) 0%, var(--orchard) 100%);
+    transition: height 0.1s linear;
+  }
+  .progress-label {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.6rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.85;
+    font-weight: 600;
+    white-space: nowrap;
+    text-shadow: var(--shadow-text-soft);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Scroll-driven container                                            */
+  /* ------------------------------------------------------------------ */
+  .scroll-driver {
+    position: relative;
+    z-index: 10;
+    height: 700vh;
+  }
+  .section {
+    position: absolute;
+    left: 0; right: 0;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6rem 3rem;
+    pointer-events: none;
+  }
+  .section-inner {
+    width: 100%;
+    max-width: 1180px;
+    pointer-events: auto;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Universal text styling — readable WITHOUT panels                   */
+  /* ------------------------------------------------------------------ */
+  h1, h2, h3, .display, blockquote, .num, .v-name, .timeline-year,
+  .ci-value, .hero-sub, p.body, .v-desc, .timeline-text {
+    text-shadow: var(--shadow-text);
+  }
+
+  .small-text, .eyebrow, .chapter-mark, .label, .v-num, .ci-label,
+  .nav-links a, .progress-label, .scroll-cue, .attribution, .footer-mark,
+  .stat .label {
+    text-shadow: var(--shadow-text-soft);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 1 — Hero                                                   */
+  /* ------------------------------------------------------------------ */
+  .sec-hero { top: 0; }
+  .hero-inner { text-align: center; }
+
+  .hero-logo {
+    height: 76px;
+    width: auto;
+    margin: 0 auto 2.75rem;
+    filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.55));
+    display: block;
+  }
+
+  .eyebrow {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 1.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--apple-red);
+  }
+
+  .hero-title {
+    font-family: var(--serif);
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--white);
+    margin-bottom: 2rem;
+    font-variation-settings: "opsz" 144;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  .hero-sub {
+    font-family: var(--sans);
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    font-weight: 500;
+    color: var(--white);
+    max-width: 580px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.65rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--white);
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .scroll-cue .line {
+    width: 1px; height: 48px;
+    background: rgba(255, 255, 255, 0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-cue .line::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: 0;
+    width: 100%; height: 50%;
+    background: var(--apple-red);
+    animation: drip 2.4s ease-in-out infinite;
+  }
+  @keyframes drip {
+    0%   { top: -50%; }
+    100% { top: 100%; }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Universal eyebrows / chapter marks                                 */
+  /* ------------------------------------------------------------------ */
+  .chapter-mark {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--apple-red);
+    margin-bottom: 1.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .chapter-mark::before {
+    content: '';
+    width: 32px;
+    height: 2px;
+    background: var(--apple-red);
+  }
+  .chapter-mark.green { color: var(--orchard); }
+  .chapter-mark.green::before { background: var(--orchard); }
+
+  /* ------------------------------------------------------------------ */
+  /* Headings                                                           */
+  /* ------------------------------------------------------------------ */
+  h2.display {
+    font-family: var(--serif);
+    font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    color: var(--white);
+    font-variation-settings: "opsz" 144;
+  }
+  h2.display em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--white);
+  }
+
+  p.body {
+    font-family: var(--sans);
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--white);
+    margin-bottom: 1.25rem;
+    max-width: 560px;
+  }
+  p.body:last-child { margin-bottom: 0; }
+  p.body strong { font-weight: 700; }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 2 — Branch / story                                         */
+  /* ------------------------------------------------------------------ */
+  .sec-branch { top: 100vh; }
+  .narrative-wrap {
+    max-width: 620px;
+    margin-left: 5%;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 3 — Stats                                                  */
+  /* ------------------------------------------------------------------ */
+  .sec-falling { top: 200vh; }
+  .stats-block { text-align: center; }
+  .stats-block h2.display { margin-bottom: 4rem; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .stat {
+    text-align: center;
+    padding: 1.5rem;
+    position: relative;
+  }
+  .stat:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 30%;
+    bottom: 30%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(255,255,255,0.3), transparent);
+  }
+  .stat .num {
+    font-family: var(--serif);
+    font-size: clamp(3.25rem, 7vw, 5.75rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--white);
+    letter-spacing: -0.02em;
+    display: block;
+    font-variation-settings: "opsz" 144;
+  }
+  .stat .num em {
+    font-style: italic;
+    color: var(--apple-red);
+    font-weight: 500;
+  }
+  .stat .label {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    margin-top: 1.25rem;
+    color: var(--white);
+    font-weight: 600;
+  }
+  .stat .label em {
+    color: var(--orchard);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 4 — Quote                                                  */
+  /* ------------------------------------------------------------------ */
+  .sec-caught { top: 300vh; }
+  .quote-block {
+    text-align: center;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+  .quote-mark {
+    font-family: var(--serif);
+    font-size: 5rem;
+    line-height: 0.5;
+    color: var(--apple-red);
+    margin-bottom: 1.75rem;
+    font-style: italic;
+    text-shadow: var(--shadow-text);
+  }
+  blockquote {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    font-weight: 500;
+    line-height: 1.22;
+    color: var(--white);
+    letter-spacing: -0.005em;
+    font-variation-settings: "opsz" 144;
+  }
+  .attribution {
+    margin-top: 2.25rem;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--white);
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .attribution::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--orchard);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 5 — Family / timeline                                      */
+  /* ------------------------------------------------------------------ */
+  .sec-family { top: 400vh; }
+  .family-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .timeline {
+    border-left: 2px solid var(--orchard);
+    padding-left: 2.25rem;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--orchard);
+    box-shadow: 0 0 0 4px rgba(61, 107, 58, 0.25);
+  }
+  .timeline::after {
+    content: '';
+    position: absolute;
+    left: -7px;
+    bottom: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--apple-red);
+    box-shadow: 0 0 0 4px rgba(200, 50, 39, 0.25);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding: 0.95rem 0;
+  }
+  .timeline-item:first-child { padding-top: 0; }
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-year {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+    font-variation-settings: "opsz" 144;
+  }
+  .timeline-item:first-child .timeline-year { color: var(--orchard); }
+  .timeline-item:last-child .timeline-year { color: var(--apple-red); }
+
+  .timeline-text {
+    font-family: var(--sans);
+    font-size: 1rem;
+    color: var(--white);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 6 — Varieties                                              */
+  /* ------------------------------------------------------------------ */
+  .sec-varieties { top: 500vh; }
+  .varieties-block { text-align: center; }
+  .varieties-block h2.display { margin-bottom: 4rem; }
+
+  .variety-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .variety {
+    text-align: left;
+    padding: 1.75rem 1.5rem;
+    position: relative;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .variety:hover { transform: translateY(-4px); }
+
+  .variety:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(255,255,255,0.25), transparent);
+  }
+
+  .variety .v-num {
+    font-family: var(--sans);
+    font-size: 0.7rem;
+    color: var(--apple-red);
+    margin-bottom: 1rem;
+    letter-spacing: 0.22em;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variety .v-num::before {
+    content: '';
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+  .variety:nth-child(2) .v-num,
+  .variety:nth-child(4) .v-num {
+    color: var(--orchard);
+  }
+
+  .variety .v-name {
+    font-family: var(--serif);
+    font-size: 1.65rem;
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    line-height: 1.1;
+    color: var(--white);
+    font-variation-settings: "opsz" 144;
+  }
+  .variety .v-desc {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    color: var(--white);
+    line-height: 1.55;
+    font-weight: 500;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Section 7 — Final / contact                                        */
+  /* ------------------------------------------------------------------ */
+  .sec-final { top: 600vh; }
+  .final-block {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .final-block .eyebrow { margin-bottom: 1.5rem; }
+  .final-block h2.display {
+    font-size: clamp(2.75rem, 6vw, 5rem);
+    margin-bottom: 1.75rem;
+  }
+  .final-block > p.body {
+    font-size: 1.15rem;
+    margin: 0 auto 2.75rem;
+    max-width: 560px;
+    text-align: center;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 1.1rem 2.5rem;
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    font-weight: 700;
+    border-radius: 2px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  .btn-primary {
+    background: var(--apple-red);
+    color: var(--white);
+    border: 2px solid var(--apple-red);
+  }
+  .btn-primary:hover {
+    background: var(--apple-red-dk);
+    border-color: var(--apple-red-dk);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--white);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .btn-ghost:hover {
+    background: var(--white);
+    color: var(--ink);
+    border-color: var(--white);
+    transform: translateY(-2px);
+  }
+
+  .contact-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    padding-top: 2.75rem;
+    position: relative;
+  }
+  .contact-info::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 1px;
+    background: var(--orchard);
+  }
+  .contact-item { text-align: center; }
+  .contact-item .ci-label {
+    font-family: var(--sans);
+    font-size: 0.62rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--white);
+    opacity: 0.85;
+    margin-bottom: 0.7rem;
+    font-weight: 700;
+  }
+  .contact-item .ci-value {
+    font-family: var(--sans);
+    font-size: 1rem;
+    color: var(--white);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    font-weight: 500;
+  }
+  .contact-item .ci-value:hover { color: var(--apple-red); }
+
+  .footer-mark {
+    margin-top: 3.25rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.95rem;
+    color: var(--white);
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    font-weight: 500;
+  }
+  .footer-mark img {
+    height: 26px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Animation                                                          */
+  /* ------------------------------------------------------------------ */
+  .fade-target {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fade-target.in { opacity: 1; transform: translateY(0); }
+  .fade-target.delay-1 { transition-delay: 0.10s; }
+  .fade-target.delay-2 { transition-delay: 0.22s; }
+  .fade-target.delay-3 { transition-delay: 0.34s; }
+  .fade-target.delay-4 { transition-delay: 0.46s; }
+  .fade-target.delay-5 { transition-delay: 0.58s; }
+
+  /* ------------------------------------------------------------------ */
+  /* Responsive                                                         */
+  /* ------------------------------------------------------------------ */
+  @media (max-width: 880px) {
+    nav.top { padding: 1rem 1.25rem; }
+    .brand img { height: 32px; }
+    .nav-links { display: none; }
+    .progress-rail { right: 0.85rem; height: 130px; }
+    .section { padding: 4.5rem 1.5rem; }
+    .narrative-wrap { margin: 0; }
+    .stats-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .stat:not(:last-child)::after {
+      right: 30%;
+      top: auto;
+      bottom: -0.75rem;
+      left: 30%;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    }
+    .family-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .variety-row { grid-template-columns: 1fr 1fr; }
+    .variety:not(:last-child)::after { display: none; }
+    .variety:nth-child(odd):not(:last-child)::after {
+      display: block;
+      top: 20%; bottom: 20%;
+      right: 0;
+      width: 1px; height: auto;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.25), transparent);
+    }
+    .contact-info { grid-template-columns: 1fr; gap: 1.5rem; }
+    .hero-logo { height: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading screen -->
+<div class="loader" id="loader">
+  <img src="https://taylorapples.nz/wp-content/uploads/2022/05/Taylor-Corp-Logo-6.png" alt="Taylor Corp" />
+  <div class="loader-bar"></div>
+</div>
+
+<!-- Fixed video background -->
+<div class="video-stage">
+  <video id="bgVideo" muted playsinline preload="auto" disableremoteplayback>
+    <source src="apple-fall.mp4" type="video/mp4">
+  </video>
+</div>
+<div class="video-overlay"></div>
+
+<!-- Navigation -->
+<nav class="top" id="topNav">
+  <a href="#" class="brand">
+    <img src="https://taylorapples.nz/wp-content/uploads/2022/05/Taylor-Corp-Logo-6.png" alt="Taylor Corp" />
+  </a>
+  <ul class="nav-links">
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#orchard">The Orchard</a></li>
+    <li><a href="#varieties">Varieties</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Scroll progress -->
+<div class="progress-rail">
+  <div class="progress-label">Scroll</div>
+  <div class="fill" id="progressFill"></div>
+</div>
+
+<!-- Scroll-driven content -->
+<div class="scroll-driver" id="scrollDriver">
+
+  <section class="section sec-hero" data-trigger="0">
+    <div class="section-inner hero-inner">
+      <img class="hero-logo fade-target" src="https://taylorapples.nz/wp-content/uploads/2022/05/Taylor-Corp-Logo-6.png" alt="Taylor Corp" />
+      <div class="eyebrow fade-target delay-1">Hawke's Bay · Aotearoa</div>
+      <h1 class="hero-title fade-target delay-2">
+        From the tree<br><em>to your hands.</em>
+      </h1>
+      <p class="hero-sub fade-target delay-3">
+        For more than a hundred years, the Taylor family have been filling fruit bowls around the world with the freshest, tastiest apples in New Zealand.
+      </p>
+      <div class="scroll-cue fade-target delay-4">
+        <span>Scroll</span>
+        <div class="line"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-branch" id="story" data-trigger="0.14">
+    <div class="section-inner">
+      <div class="narrative-wrap">
+        <div class="chapter-mark fade-target">Chapter One — Our Story</div>
+        <h2 class="display fade-target delay-1">The apple doesn't fall <em>far from the tree.</em></h2>
+        <p class="body fade-target delay-2">
+          Three generations have tended these orchards in the sunny Hawke's Bay region. Walter began it. Wally carried it forward. Kelvin sold his car at eighteen and bought five hectares of his own next door — to start his own orchard and packing facility.
+        </p>
+        <p class="body fade-target delay-3">
+          Today, Kelvin and Lynette's children — <strong>Claire, Natalie, and Cameron</strong> — work the same soil their great-grandfather walked. <strong>It's our name on the box.</strong>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-falling" id="orchard" data-trigger="0.30">
+    <div class="section-inner stats-block">
+      <div class="chapter-mark green fade-target" style="justify-content:center;">By The Numbers</div>
+      <h2 class="display fade-target delay-1">An orchard <em>at scale.</em></h2>
+      <div class="stats-grid">
+        <div class="stat fade-target delay-2">
+          <span class="num">300<em>ha</em></span>
+          <div class="label">Hectares of <em>Orchard</em></div>
+        </div>
+        <div class="stat fade-target delay-3">
+          <span class="num">2,000</span>
+          <div class="label">Apples Per <em>Minute</em></div>
+        </div>
+        <div class="stat fade-target delay-4">
+          <span class="num">250<em>t</em></span>
+          <div class="label">Sorted <em>Daily</em> In Season</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-caught" data-trigger="0.46">
+    <div class="section-inner">
+      <div class="quote-block">
+        <div class="quote-mark fade-target">❝</div>
+        <blockquote class="fade-target delay-1">
+          We listen to the market and make our own decisions.<br/>We are autonomous.
+        </blockquote>
+        <div class="attribution fade-target delay-2">Kelvin Taylor, Founder</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-family" data-trigger="0.62">
+    <div class="section-inner">
+      <div class="family-grid">
+        <div>
+          <div class="chapter-mark fade-target">A Hundred Years</div>
+          <h2 class="display fade-target delay-1">Standing still is <em>going backwards.</em></h2>
+          <p class="body fade-target delay-2">
+            Taylor Corporation was launched in 1995 by Kelvin and Lynette Taylor, born from its parent company Golden Del Orchards. But its roots run deeper — back through the early 1960s, and earlier still.
+          </p>
+          <p class="body fade-target delay-3">
+            That philosophy has flowed through the generations. No matter how great the product, there are always new heights to strive for — and Taylor's like to lead the way.
+          </p>
+        </div>
+        <div class="timeline fade-target delay-2">
+          <div class="timeline-item">
+            <div class="timeline-year">1925</div>
+            <div class="timeline-text">Walter Taylor plants the first orchards in Hawke's Bay.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1960s</div>
+            <div class="timeline-text">Kelvin joins his father Wally in the family business.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">1995</div>
+            <div class="timeline-text">Taylor Corporation Ltd is founded. Exporting begins in earnest.</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">Today</div>
+            <div class="timeline-text">A third generation leads the orchard, and the legacy continues.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-varieties" id="varieties" data-trigger="0.78">
+    <div class="section-inner varieties-block">
+      <div class="chapter-mark fade-target" style="justify-content:center;">Our Apples</div>
+      <h2 class="display fade-target delay-1">Four <em>varieties.</em> One standard.</h2>
+      <div class="variety-row">
+        <div class="variety fade-target delay-2">
+          <div class="v-num">No. 01</div>
+          <div class="v-name">Royal Gala</div>
+          <div class="v-desc">Crisp, sweet, the New Zealand classic — always shine and fresh.</div>
+        </div>
+        <div class="variety fade-target delay-3">
+          <div class="v-num">No. 02</div>
+          <div class="v-name">Braeburn</div>
+          <div class="v-desc">Firm-fleshed and tart-edged. A true Hawke's Bay heritage.</div>
+        </div>
+        <div class="variety fade-target delay-4">
+          <div class="v-num">No. 03</div>
+          <div class="v-name">Pink Lady</div>
+          <div class="v-desc">Late-harvest. Late-blushing. Endlessly aromatic and crisp.</div>
+        </div>
+        <div class="variety fade-target delay-5">
+          <div class="v-num">No. 04</div>
+          <div class="v-name">Fuji</div>
+          <div class="v-desc">Juicy and dense, sweet through to the core. A global favourite.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-final" id="contact" data-trigger="0.92">
+    <div class="section-inner final-block">
+      <div class="eyebrow fade-target">Get In Touch</div>
+      <h2 class="display fade-target delay-1">Caught at last.<br/><em>Welcome to Taylor Corp.</em></h2>
+      <p class="body fade-target delay-2">
+        Whether you're a buyer, a future team member, or simply an admirer of fine fruit — we'd love to hear from you.
+      </p>
+      <div class="cta-row fade-target delay-3">
+        <a href="mailto:jobs@taylorcorp.co.nz" class="btn btn-primary">Contact Us</a>
+        <a href="https://taylorapples.nz/employment/" class="btn btn-ghost">Join Our Team</a>
+      </div>
+      <div class="contact-info fade-target delay-4">
+        <div class="contact-item">
+          <div class="ci-label">Telephone</div>
+          <a href="tel:+6468479870" class="ci-value">+64 (6) 847 987</a>
+        </div>
+        <div class="contact-item">
+          <div class="ci-label">Email</div>
+          <a href="mailto:jobs@taylorcorp.co.nz" class="ci-value">jobs@taylorcorp.co.nz</a>
+        </div>
+        <div class="contact-item">
+          <div class="ci-label">Orchard</div>
+          <span class="ci-value">38 Franklin Road, Napier</span>
+        </div>
+      </div>
+      <div class="footer-mark fade-target delay-5">
+        <img src="https://taylorapples.nz/wp-content/uploads/2022/05/Taylor-Corp-Logo-6.png" alt="Taylor Corp" />
+        <span>A family of growers since 1925</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const video        = document.getElementById('bgVideo');
+  const driver       = document.getElementById('scrollDriver');
+  const progressFill = document.getElementById('progressFill');
+  const loader       = document.getElementById('loader');
+  const topNav       = document.getElementById('topNav');
+  const sections     = document.querySelectorAll('.section[data-trigger]');
+
+  let videoDuration = 0;
+  let videoReady    = false;
+  let targetTime    = 0;
+  let currentTime   = 0;
+
+  video.addEventListener('loadedmetadata', () => {
+    videoDuration = video.duration;
+  });
+
+  video.addEventListener('canplaythrough', () => {
+    if (videoReady) return;
+    videoReady = true;
+    video.pause();
+    setTimeout(() => loader.classList.add('hidden'), 300);
+    onScroll();
+  });
+
+  setTimeout(() => {
+    if (!videoReady && video.readyState >= 2) {
+      videoReady = true;
+      videoDuration = video.duration || 15;
+      video.pause();
+      loader.classList.add('hidden');
+      onScroll();
+    }
+  }, 4000);
+
+  setTimeout(() => {
+    if (!videoReady) {
+      videoReady = true;
+      videoDuration = 15;
+      loader.classList.add('hidden');
+      onScroll();
+    }
+  }, 8000);
+
+  function getScrollProgress() {
+    const scrollTop = window.scrollY;
+    const driverHeight = driver.offsetHeight - window.innerHeight;
+    return Math.max(0, Math.min(1, scrollTop / driverHeight));
+  }
+
+  function tick() {
+    if (videoReady && videoDuration > 0) {
+      const diff = targetTime - currentTime;
+      if (Math.abs(diff) > 0.005) {
+        currentTime += diff * 0.18;
+        try { video.currentTime = currentTime; } catch (e) {}
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function onScroll() {
+    const progress = getScrollProgress();
+
+    if (videoDuration > 0) {
+      targetTime = progress * videoDuration;
+    }
+
+    progressFill.style.height = (progress * 100) + '%';
+
+    if (window.scrollY > 60) {
+      topNav.classList.add('solid');
+    } else {
+      topNav.classList.remove('solid');
+    }
+
+    sections.forEach(sec => {
+      const trigger = parseFloat(sec.dataset.trigger);
+      const distance = Math.abs(progress - trigger);
+      const activate = distance < 0.10;
+
+      const fadeTargets = sec.querySelectorAll('.fade-target');
+      fadeTargets.forEach(el => {
+        if (activate) {
+          el.classList.add('in');
+        } else if (progress < trigger - 0.05) {
+          el.classList.remove('in');
+        }
+      });
+    });
+  }
+
+  let scrollScheduled = false;
+  window.addEventListener('scroll', () => {
+    if (!scrollScheduled) {
+      scrollScheduled = true;
+      requestAnimationFrame(() => {
+        onScroll();
+        scrollScheduled = false;
+      });
+    }
+  }, { passive: true });
+
+  document.querySelectorAll('.nav-links a, .brand').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('#')) return;
+      e.preventDefault();
+      if (href === '#') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      const target = document.querySelector(href);
+      if (target) {
+        window.scrollTo({
+          top: target.offsetTop,
+          behavior: 'smooth'
+        });
+      }
+    });
+  });
+
+  window.addEventListener('load', onScroll);
+  video.load();
+</script>
+
+</body>
+</html>
